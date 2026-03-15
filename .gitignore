@@ -26,3 +26,16 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+
+# Temporary verification files
+final_check.py
+check_importance.py
+print_report.py
+verify_variance.py
+*.txt
+verification_output.txt
+importance.txt
+final_verification.txt
+final_results_clean.txt
+report_utf8.txt
+final_report.txt

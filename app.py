@@ -42,6 +42,7 @@ def predict():
 
     encoders     = metadata['encoders']
     feature_cols = metadata['feature_cols']
+    scaler       = metadata.get('scaler')
 
     try:
         # --- Raw form values ---
@@ -64,21 +65,32 @@ def predict():
                 return le.transform([val])[0]
             return le.transform([le.classes_[0]])[0]   # fallback
 
-        features = [
-            encode('Gender',        gender),
-            encode('Married',       married),
-            encode('Dependents',    dependents),
-            encode('Education',     education),
-            encode('Self_Employed', self_employed),
-            applicant_inc,
-            coapplicant_inc,
-            loan_amount,
-            loan_term,
-            credit_history,
-            encode('Property_Area', property_area),
-        ]
+        features_dict = {
+            'Gender':            encode('Gender', gender),
+            'Married':           encode('Married', married),
+            'Dependents':        encode('Dependents', dependents),
+            'Education':         encode('Education', education),
+            'Self_Employed':     encode('Self_Employed', self_employed),
+            'ApplicantIncome':   applicant_inc,
+            'CoapplicantIncome': coapplicant_inc,
+            'LoanAmount':        loan_amount,
+            'Loan_Amount_Term':  loan_term,
+            'Credit_History':    credit_history,
+            'Property_Area':     encode('Property_Area', property_area),
+        }
 
-        input_array = np.array(features).reshape(1, -1)
+        # --- Feature Engineering (Must match train_model.py) ---
+        features_dict['TotalIncome'] = applicant_inc + coapplicant_inc
+
+        # Ensure features are in the correct order as per feature_cols
+        ordered_features = [features_dict[col] for col in feature_cols]
+
+        input_array = np.array(ordered_features).reshape(1, -1)
+        
+        # Apply scaling if available
+        if scaler:
+            input_array = scaler.transform(input_array)
+            
         prediction  = model.predict(input_array)[0]        # 0 = N, 1 = Y
         proba       = model.predict_proba(input_array)[0]
 
